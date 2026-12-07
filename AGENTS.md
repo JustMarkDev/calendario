@@ -42,9 +42,9 @@ Docs: https://docs.expo.dev/eas/index.md
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
 ## Commenti
+
 Non aggiungere commenti nel codice. Niente commenti esplicativi, TODO o note inline; lascia solo direttive tecniche indispensabili già presenti.
 
-
 ## App native
-Per app Expo, Swift/iOS o Jetpack Compose/Android usa il simulatore/emulatore disponibile in T3 Code, non Ardia. Ardia CLI e per il web.
 
+Per app Expo, Swift/iOS o Jetpack Compose/Android usa il simulatore/emulatore disponibile in T3 Code, non Ardia. Ardia CLI e per il web.
