@@ -44,3 +44,7 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Commenti
 Non aggiungere commenti nel codice. Niente commenti esplicativi, TODO o note inline; lascia solo direttive tecniche indispensabili già presenti.
 
+
+## App native
+Per app Expo, Swift/iOS o Jetpack Compose/Android usa il simulatore/emulatore disponibile in T3 Code, non Ardia. Ardia CLI e per il web.
+
