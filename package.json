@@ -13,6 +13,7 @@
     "typecheck": "bun check --no-script",
     "test": "bun test",
     "test:e2e": "bun e2e/ardia/run.mjs",
+    "test:tear": "tear test src/lib/dates.tear.ts --runs 200",
     "prepare": "vp config"
   },
   "dependencies": {
@@ -40,6 +41,7 @@
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
+    "@anomaly/tear": "^0.3.1",
     "@types/react": "~19.3.0",
     "fast-check": "^4.11.0",
     "typescript": "~7.0.2",
