@@ -38,18 +38,26 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 // Dates are stored as local 'YYYY-MM-DD' strings so time zones never shift a day.
 export const ymd = (year: number, month: number, day: number) =>
-  `${year}-${pad(month + 1)}-${pad(day)}`;
+  `${String(year).padStart(4, "0")}-${pad(month + 1)}-${pad(day)}`;
 
 export const toYmd = (date: Date) => ymd(date.getFullYear(), date.getMonth(), date.getDate());
 
-export const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
+export const daysInMonth = (year: number, month: number) => {
+  const date = new Date(0);
+  date.setUTCFullYear(year, month + 1, 0);
+  return date.getUTCDate();
+};
 
 export function parseYmd(value: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
   const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
-  const date = new Date(year, month, day);
-  return date.getMonth() === month && date.getDate() === day ? date : null;
+  const date = new Date(0);
+  date.setFullYear(year, month, day);
+  date.setHours(0, 0, 0, 0);
+  return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day
+    ? date
+    : null;
 }
 
 export const longDate = (date: Date) =>
@@ -64,7 +72,11 @@ export function eventStart(e: { date: string; time: string | null }) {
   return day;
 }
 
-const dayNumber = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+const dayNumber = (d: Date) => {
+  const utc = new Date(0);
+  utc.setUTCFullYear(d.getFullYear(), d.getMonth(), d.getDate());
+  return utc.getTime() / 86400000;
+};
 
 // Reminder text as read when it fires: "Oggi alle 10:30", "Domani alle 10:30" or the full date.
 export function whenText(start: Date, firesAt: Date) {
