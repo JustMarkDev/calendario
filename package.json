@@ -12,6 +12,7 @@
     "format": "vp fmt",
     "typecheck": "bun check --no-script",
     "test": "bun test",
+    "test:tear": "tear test src/lib/dates.tear.ts --runs 200",
     "test:e2e": "bun e2e/ardia/run.mjs",
     "formal": "TZ=UTC tla \"verification/tla/*.tla.ts\" -noTE",
     "prepare": "vp config"
@@ -41,6 +42,7 @@
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
+    "@anomaly/tear": "^0.3.1",
     "@types/react": "~19.3.3",
     "fast-check": "^4.11.0",
     "tla": "0.0.22",

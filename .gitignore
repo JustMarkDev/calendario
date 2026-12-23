@@ -42,3 +42,6 @@ yarn-error.*
 
 # local Expo modules
 modules/*/android/build/
+
+# tear failure recordings
+.tear-failures/
