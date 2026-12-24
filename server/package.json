@@ -9,12 +9,12 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@cloudflare/workers-oauth-provider": "^1.4.2",
-    "@modelcontextprotocol/server": "^2.5.0",
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "typescript": "~7.0.2",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.175.0"
   }
 }
