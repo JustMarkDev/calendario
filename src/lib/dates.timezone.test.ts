@@ -2,8 +2,6 @@ import { test } from "bun:test";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The runner's local time zone changes what "local calendar date" means. Re-run the
-// property suite in zones with different DST rules, including a UTC+14 zone with none.
 const ZONES = ["UTC", "Europe/Rome", "America/New_York", "Australia/Sydney", "Pacific/Kiritimati"];
 const propertyFile = join(dirname(fileURLToPath(import.meta.url)), "dates.property.test.ts");
 

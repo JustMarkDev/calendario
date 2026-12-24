@@ -5,16 +5,15 @@ export const DATABASE_NAME = "calendario.db";
 export type CalEvent = {
   id: string;
   date: string;
-  time: string | null; // 'HH:MM'
+  time: string | null;
   title: string;
   color: string | null;
-  remind: number | null; // minutes before time
+  remind: number | null;
 };
 export type EventFields = Omit<CalEvent, "id" | "date">;
 
 const DATABASE_VERSION = 2;
 
-// updated_at, deleted (soft delete) and dirty (changed since last sync) drive the server sync.
 export async function migrate(db: SQLiteDatabase) {
   const row = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
   const current = row?.user_version ?? 0;
@@ -46,7 +45,6 @@ export async function migrate(db: SQLiteDatabase) {
 
 let headless: Promise<SQLiteDatabase> | undefined;
 
-// For code that runs outside React (widget, background task); screens use useSQLiteContext.
 export const openDb = () =>
   (headless ??= openDatabaseAsync(DATABASE_NAME).then(async (db) => {
     await migrate(db);
@@ -55,7 +53,6 @@ export const openDb = () =>
 
 const COLUMNS = "id, date, time, title, color, remind";
 
-// prefix is 'YYYY-MM' for a month or 'YYYY-MM-DD' for a day. Notes without a time come first.
 export const listEvents = (db: SQLiteDatabase, prefix: string) =>
   db.getAllAsync<CalEvent>(
     `SELECT ${COLUMNS} FROM events WHERE date LIKE ? AND deleted = 0 ORDER BY date, time, rowid`,

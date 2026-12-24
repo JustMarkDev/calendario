@@ -5,7 +5,6 @@ import { Appearance, useColorScheme } from "react-native";
 import { getMaterialColors } from "../../modules/material-you";
 
 type Hex = `#${string}`;
-// One accent drives everything highlighted: arrows, today, Sunday labels, buttons. Weekends are tinted with it.
 export type Palette = Record<
   "bg" | "fg" | "muted" | "line" | "saturday" | "sunday" | "accent" | "onAccent",
   Hex
@@ -33,7 +32,6 @@ export const dark: Palette = {
   onAccent: "#1a1a1a",
 };
 
-// ponytail: read once per launch, so a new wallpaper shows up after the app restarts.
 const material = getMaterialColors();
 export const materialAvailable = material !== null;
 
@@ -66,7 +64,6 @@ function materialPalette(isDark: boolean): Palette | null {
 export const palette = (isDark: boolean, materialYou: boolean) =>
   (materialYou && materialPalette(isDark)) || (isDark ? dark : light);
 
-// Appearance prefs live in the meta table so the headless widget sees them too.
 export type ThemeMode = "system" | "light" | "dark";
 export type Prefs = { mode: ThemeMode; materialYou: boolean };
 

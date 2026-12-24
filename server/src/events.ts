@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Same palette as the app (src/lib/theme.ts). Agents use the Italian names, the database stores hex.
 export const COLORS = {
   rosso: '#d32f2f',
   verde: '#2e7d32',
@@ -59,7 +58,6 @@ export type PublicEvent = ReturnType<typeof publicEvent>;
 
 const NEXT_REV = '(SELECT coalesce(max(rev), 0) + 1 FROM events)';
 
-// Last write wins: an incoming row only replaces a stored one if it is newer.
 const put = (db: D1Database, e: Omit<Row, 'rev'>) =>
   db
     .prepare(
@@ -75,7 +73,6 @@ const put = (db: D1Database, e: Omit<Row, 'rev'>) =>
 const get = (db: D1Database, id: string) =>
   db.prepare('SELECT * FROM events WHERE id = ? AND deleted = 0').bind(id).first<Row>();
 
-// ponytail: capped at 1000 rows, add paging if an agent ever needs more than that in one range.
 export async function listRange(db: D1Database, from: string, to: string) {
   const { results } = await db
     .prepare('SELECT * FROM events WHERE date BETWEEN ? AND ? AND deleted = 0 ORDER BY date, time LIMIT 1000')
@@ -125,7 +122,6 @@ export async function updateEvent(db: D1Database, id: string, patch: EventPatch)
     title: merged.title,
     color: merged.color ? COLORS[merged.color] : null,
     remind: merged.remind_minutes ?? null,
-    // Always newer than the stored row, even if a phone clock runs ahead.
     updated_at: Math.max(Date.now(), old.updated_at + 1),
   };
   await put(db, row).run();
@@ -159,7 +155,6 @@ export const SyncBody = z.object({
 
 export async function sync(db: D1Database, { since, changes }: z.infer<typeof SyncBody>) {
   if (changes.length) await db.batch(changes.map((c) => put(db, c)));
-  // Everything past the cursor, plus pushed rows where the server kept a newer version.
   const { results } = await db
     .prepare('SELECT * FROM events WHERE rev > ? OR id IN (SELECT value FROM json_each(?)) ORDER BY rev')
     .bind(since, JSON.stringify(changes.map((c) => c.id)))

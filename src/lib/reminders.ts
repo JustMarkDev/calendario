@@ -30,14 +30,11 @@ const createChannel = () =>
     importance: Notifications.AndroidImportance.HIGH,
   });
 
-// Android only shows the permission prompt once a channel exists.
 export async function askPermission() {
   await createChannel();
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
-// Replaces every scheduled reminder with the next ones from the database.
-// ponytail: only the next 50 are scheduled (Android caps alarms per app); later runs pick up the rest.
 export async function scheduleReminders(db: SQLiteDatabase) {
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   await createChannel();

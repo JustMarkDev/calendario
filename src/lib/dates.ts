@@ -23,7 +23,6 @@ const WEEKDAYS_LONG = [
   "Sabato",
 ];
 
-// Pager months are indexes from January 2000 through December 2099.
 const FIRST_YEAR = 2000;
 export const MONTH_COUNT = 100 * 12;
 
@@ -36,7 +35,6 @@ export const indexOf = (date: Date) => (date.getFullYear() - FIRST_YEAR) * 12 + 
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// Dates are stored as local 'YYYY-MM-DD' strings so time zones never shift a day.
 export const ymd = (year: number, month: number, day: number) =>
   `${String(year).padStart(4, "0")}-${pad(month + 1)}-${pad(day)}`;
 
@@ -63,7 +61,6 @@ export function parseYmd(value: string) {
 export const longDate = (date: Date) =>
   `${WEEKDAYS_LONG[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()].toLowerCase()} ${date.getFullYear()}`;
 
-// A note's date + 'HH:MM' time as a local Date, or null without a time.
 export function eventStart(e: { date: string; time: string | null }) {
   const day = parseYmd(e.date);
   if (!day || !e.time) return null;
@@ -78,7 +75,6 @@ const dayNumber = (d: Date) => {
   return utc.getTime() / 86400000;
 };
 
-// Reminder text as read when it fires: "Oggi alle 10:30", "Domani alle 10:30" or the full date.
 export function whenText(start: Date, firesAt: Date) {
   const days = dayNumber(start) - dayNumber(firesAt);
   const day = days === 0 ? "Oggi" : days === 1 ? "Domani" : longDate(start);

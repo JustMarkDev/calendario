@@ -17,12 +17,11 @@ type Props = {
   todayIndex: number;
 };
 
-// One month as a paper-planner column: one line per day, all days on screen at once.
 export function MonthPage({ index, width, height, onGo, todayIndex }: Props) {
   const c = useColors();
   const { year, month } = monthAt(index);
   const events = useEvents(ymd(year, month, 1).slice(0, 7));
-  // oxlint-disable-next-line react/purity -- "today" is intentionally read on every render
+  // oxlint-disable-next-line react/purity
   const today = toYmd(new Date());
   const days = Array.from({ length: daysInMonth(year, month) }, (_, i) => i + 1);
 
@@ -81,7 +80,6 @@ export function MonthPage({ index, width, height, onGo, todayIndex }: Props) {
             <Text style={[styles.weekday, { color: weekday === 0 ? c.accent : c.muted }]}>
               {WEEKDAYS[weekday]}
             </Text>
-            {/* One Text so earlier notes stay whole and only the tail gets ellipsized. */}
             <Text numberOfLines={1} style={[styles.events, { color: c.fg }]}>
               {dayEvents.map((e, i) => (
                 <Fragment key={e.id}>

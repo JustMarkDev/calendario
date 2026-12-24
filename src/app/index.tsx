@@ -14,7 +14,7 @@ export default function Calendar() {
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(0);
   const list = useRef<FlatList<number>>(null);
-  // oxlint-disable-next-line react/purity -- "today" is intentionally read on every render
+  // oxlint-disable-next-line react/purity
   const todayIndex = indexOf(new Date());
 
   const go = (index: number) => {

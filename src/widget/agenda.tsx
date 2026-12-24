@@ -1,4 +1,4 @@
-"use no memo"; // widget trees are built by calling components as plain functions, which the React Compiler breaks
+"use no memo";
 import type { SQLiteDatabase } from "expo-sqlite";
 import {
   FlexWidget,
@@ -12,12 +12,11 @@ import { type CalEvent, listBetween, openDb } from "@/lib/db";
 import { palette, type Palette, readPrefs } from "@/lib/theme";
 
 const NAME = "Agenda";
-const ROW_HEIGHT = 26; // dp, matches fontSize 13 plus breathing room
+const ROW_HEIGHT = 26;
 const HEADER_HEIGHT = 40;
 
 type Day = { date: Date; text: string };
 
-// The home screen version of the month view: the next days, one line each, as many as fit.
 function Agenda({ days, c }: { days: Day[]; c: Palette }) {
   const today = days[0].date;
   return (
@@ -90,7 +89,6 @@ function Agenda({ days, c }: { days: Day[]; c: Palette }) {
 const label = (e: CalEvent) => (e.time ? `${e.time} ${e.title}` : e.title);
 
 async function render(db: SQLiteDatabase, height: number | undefined) {
-  // Some launcher callbacks come without a size; a week is a sensible default.
   const fits = Math.floor(((height ?? 0) - HEADER_HEIGHT) / ROW_HEIGHT);
   const count = Number.isFinite(fits) && fits > 0 ? Math.max(3, Math.min(14, fits)) : 7;
   const now = new Date();
@@ -106,7 +104,6 @@ async function render(db: SQLiteDatabase, height: number | undefined) {
       .map(label)
       .join("  ·  "),
   }));
-  // The launcher picks light or dark by the system; a forced app theme wins over that.
   const { mode, materialYou } = await readPrefs(db);
   const c = (isDark: boolean) => palette(mode === "system" ? isDark : mode === "dark", materialYou);
   return { light: <Agenda days={days} c={c(false)} />, dark: <Agenda days={days} c={c(true)} /> };
@@ -115,7 +112,6 @@ async function render(db: SQLiteDatabase, height: number | undefined) {
 export const updateAgendaWidget = (db: SQLiteDatabase) =>
   requestWidgetUpdate({ widgetName: NAME, renderWidget: (info) => render(db, info.height) });
 
-// Runs headless when the widget is added, resized, or its 30-minute refresh comes up (which also rolls the day over).
 export const widgetTaskHandler: WidgetTaskHandler = async ({
   widgetAction,
   widgetInfo,

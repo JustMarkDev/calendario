@@ -5,7 +5,6 @@ import android.os.Build
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-// Material You (Android 12+): the system palettes derived from the wallpaper, as "#rrggbb" keyed like "accent1_600".
 class MaterialYouModule : Module() {
   @SuppressLint("DiscouragedApi")
   override fun definition() = ModuleDefinition {

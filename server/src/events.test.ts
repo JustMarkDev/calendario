@@ -4,7 +4,6 @@ import { getPlatformProxy } from 'wrangler';
 
 import { addEvent, sync, updateEvent } from './events';
 
-// A throwaway local D1 (miniflare), separate from the one `wrangler dev` uses.
 const proxy = await getPlatformProxy<Env>({ persist: { path: `/tmp/calendario-test-${Date.now()}` } });
 const db = proxy.env.DB;
 const schema = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '');
@@ -26,12 +25,10 @@ test('sync: last write wins and the cursor only moves forward', async () => {
   const first = await sync(db, { since: 0, changes: [row('a', 'phone', 100)] });
   expect(first.changes.map((r) => r.title)).toEqual(['phone']);
 
-  // An older edit loses, and the server answers with the version it kept.
   const stale = await sync(db, { since: first.cursor, changes: [row('a', 'stale', 50)] });
   expect(stale.changes.map((r) => r.title)).toEqual(['phone']);
   expect(stale.cursor).toBe(first.cursor);
 
-  // An agent edit is always newer, even against a phone clock far in the future.
   await sync(db, { since: first.cursor, changes: [row('b', 'future', Date.now() + 1e9)] });
   const edited = await updateEvent(db, 'b'.repeat(32), { title: 'agent' });
   expect(edited?.title).toBe('agent');

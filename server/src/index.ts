@@ -6,7 +6,7 @@ import { type Access, createKey, deleteKey, keyAccess, listKeys, type Props } fr
 import { mcpHandler } from './mcp';
 import { openapi } from './openapi';
 
-const OWNER = 'owner'; // single-user calendar: every OAuth grant belongs to the owner
+const OWNER = 'owner';
 
 const error = (status: number, message: string) => Response.json({ error: message }, { status });
 const allowed = (have: Access, need: Access) =>
@@ -115,7 +115,6 @@ async function authorize(request: Request, env: Env) {
       const denied = await oauth.denyConsent(request, handle);
       return new Response(null, { status: 302, headers: denied.headers });
     }
-    // Checked before approveConsent, so a typo leaves the handle usable: going back retries.
     const owner = await keyAccess(env.DB, env.OWNER_KEY, String(form.get('key')));
     if (owner?.access !== 'owner') {
       return html(page('Chiave errata', '<p>Chiave proprietario errata.</p><p><button onclick="history.back()">Riprova</button></p>'), 403);
@@ -159,7 +158,6 @@ const apiHandler = {
   fetch: (request: Request, env: Env, ctx: ExecutionContext) => api(request, env, ctx.props as Props),
 };
 
-// The resource has to be the public origin, which is only known per request (workers.dev, custom domain, localhost).
 const providers = new Map<string, OAuthProvider<Env>>();
 function provider(origin: string) {
   let p = providers.get(origin);
@@ -172,7 +170,6 @@ function provider(origin: string) {
       clientRegistrationEndpoint: '/oauth/register',
       scopesSupported: ['calendar:read', 'calendar:write'],
       resourceMetadata: { resource: origin, authorization_servers: [origin], resource_name: 'Calendario' },
-      // Personal API keys and the owner key, for bots and scripts that don't do OAuth.
       resolveExternalToken: async ({ token, env }) => {
         const props = await keyAccess(env.DB, env.OWNER_KEY, token);
         return props && { props, audience: origin };

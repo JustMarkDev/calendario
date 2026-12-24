@@ -4,5 +4,4 @@ const native = requireOptionalNativeModule<{ getColors(): Record<string, `#${str
   "MaterialYou",
 );
 
-// null on iOS, web and Android before 12.
 export const getMaterialColors = () => native?.getColors() ?? null;

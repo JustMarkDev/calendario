@@ -1,5 +1,4 @@
 export type Access = 'read' | 'write' | 'owner';
-// What every protected handler receives as ctx.props, from an API key or an OAuth grant.
 export type Props = { access: Access; name: string };
 
 const hex = (bytes: ArrayBuffer | Uint8Array) =>

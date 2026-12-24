@@ -25,7 +25,6 @@ const MODES: { value: ThemeMode; label: string }[] = [
   { value: "dark", label: "Scuro" },
 ];
 
-// Pasted into the agent's chat: enough for it to set itself up.
 const instructions = (url: string, key: string) =>
   `Collegati al mio calendario con MCP (HTTP).
 Indirizzo: ${url}/mcp
@@ -48,7 +47,7 @@ export default function Settings() {
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const [version, setVersion] = useState(0); // bumped after every action to reload
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let active = true;

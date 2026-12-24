@@ -1,4 +1,3 @@
-// Event highlight colors; null means plain text.
 export const EVENT_COLORS = [
   { value: null, name: "Nessun colore" },
   { value: "#d32f2f", name: "Rosso" },
@@ -16,7 +15,6 @@ function hueSat(hex: string) {
   return { hue: hue * 60, sat: d / max };
 }
 
-// Weekends are tinted with the accent, so hide event colors too close to it (a grey accent clashes with none).
 export function eventColorsFor(accent: string) {
   const a = hueSat(accent);
   if (a.sat < 0.25) return EVENT_COLORS;

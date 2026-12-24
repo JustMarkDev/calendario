@@ -30,7 +30,6 @@ jobs:
       - run: bun run formal
       - run: bun run check
       - run: bun run test
-      # server/ is its own package with its own lockfile and tests.
       - run: bun install --frozen-lockfile
         working-directory: server
       - run: bun test

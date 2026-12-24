@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 
 import { CalEvent, listEvents } from "./db";
 
-// Live list of events whose date starts with prefix; reloads on any database write.
 export function useEvents(prefix: string) {
   const db = useSQLiteContext();
   const [events, setEvents] = useState<CalEvent[]>([]);

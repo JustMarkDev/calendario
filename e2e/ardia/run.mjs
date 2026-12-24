@@ -1,13 +1,3 @@
-/**
- * E2E smoke runner for the Expo web UI.
- *
- * Starts `bun run web`, waits for http://127.0.0.1:8081, then drives the real
- * Ardia browser through its CLI:
- *   ardia browse open http://127.0.0.1:8081
- *   ardia browse script < e2e/ardia/smoke.js
- *
- * Requires the Ardia app and its `ardia` command on PATH.
- */
 import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -42,9 +32,7 @@ async function waitForServer(server) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(2_000) });
       if (response.ok) return;
-    } catch {
-      // Metro is still starting.
-    }
+    } catch {}
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error(`timed out waiting for ${url}; is port 8081 free?`);
@@ -57,7 +45,6 @@ function ardia(args, input) {
     input,
     encoding: "utf8",
     stdio: ["pipe", "inherit", "inherit"],
-    // Windows command-line shims for the CLI are .cmd files, which need a shell.
     shell: isWindows,
   });
   if (result.error) {

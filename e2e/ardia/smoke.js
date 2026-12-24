@@ -1,13 +1,3 @@
-/*
- * Ardia smoke test for the Calendario Expo web UI.
- *
- * Runs through `bun run test:e2e` (see e2e/ardia/run.mjs), which starts
- * `bun run web` on http://127.0.0.1:8081, then calls:
- *   ardia browse open http://127.0.0.1:8081
- *   ardia browse script < e2e/ardia/smoke.js
- */
-/* global page, log */
-
 const BASE_URL = "http://127.0.0.1:8081";
 const MONTHS = [
   "Gennaio",

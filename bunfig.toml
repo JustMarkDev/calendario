@@ -1,3 +1,2 @@
 [test]
-# server/ has its own tests, run from that folder
 root = "src"

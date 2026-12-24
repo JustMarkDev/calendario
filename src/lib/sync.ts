@@ -16,7 +16,7 @@ type Row = {
 };
 
 const CONFIG = "sync-config";
-const BATCH = 500; // server limit per request
+const BATCH = 500;
 
 export async function getConfig(): Promise<SyncConfig | null> {
   const saved = await SecureStore.getItemAsync(CONFIG);
@@ -32,7 +32,6 @@ export async function connect(db: SQLiteDatabase, input: SyncConfig) {
   await sync(db);
 }
 
-// Local notes stay; everything is marked unsynced so a later connect pushes it all.
 export async function disconnect(db: SQLiteDatabase) {
   await SecureStore.deleteItemAsync(CONFIG);
   await db.execAsync(
@@ -61,7 +60,6 @@ export async function api(config: SyncConfig, path: string, init?: RequestInit) 
 let running: Promise<void> | null = null;
 let again = false;
 
-// Push dirty rows, pull everything past the cursor. Calls during a run queue one more run.
 export function sync(db: SQLiteDatabase): Promise<void> {
   if (running) {
     again = true;
@@ -93,16 +91,13 @@ async function run(db: SQLiteDatabase) {
       method: "POST",
       body: JSON.stringify({ since, changes: dirty }),
     });
-    // Same connection as the screens, so their change listeners (and the reminder refresh) fire.
     await db.withTransactionAsync(async () => {
-      // Only clear rows not edited again while the request was in flight.
       for (const r of dirty) {
         await db.runAsync("UPDATE events SET dirty = 0 WHERE id = ? AND updated_at = ?", [
           r.id,
           r.updated_at,
         ]);
       }
-      // The server already resolved conflicts; a local edit made meanwhile is newer and stays.
       for (const r of res.changes) {
         await db.runAsync(
           `INSERT INTO events (id, date, time, title, color, remind, updated_at, deleted, dirty)
@@ -125,7 +120,6 @@ async function run(db: SQLiteDatabase) {
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-// After a local edit: wait for a quiet moment, then sync. Offline is fine, the next sync catches up.
 export function syncSoon(db: SQLiteDatabase) {
   clearTimeout(timer);
   timer = setTimeout(() => sync(db).catch(() => {}), 1500);

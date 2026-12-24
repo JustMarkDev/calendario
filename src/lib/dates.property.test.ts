@@ -13,7 +13,6 @@ import {
   ymd,
 } from "./dates";
 
-// Gregorian calendar rules, kept independent from the implementation under test.
 const MONTH_LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const isLeapYear = (year: number) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 const expectedDays = (year: number, month: number) =>
@@ -35,7 +34,6 @@ const time = fc
   .map(([h, m]) => `${pad(h)}:${pad(m)}`);
 
 test("daysInMonth follows Gregorian month lengths", () => {
-  // Century rules are easy to get wrong, so pin the interesting years too.
   expect(daysInMonth(1900, 1)).toBe(28);
   expect(daysInMonth(2000, 1)).toBe(29);
   expect(daysInMonth(2100, 1)).toBe(28);
@@ -97,7 +95,6 @@ test("YYYY-MM-DD strings sort in calendar order", () => {
 });
 
 test("local dates keep their day through DST shifts", () => {
-  // Constructing local times in the DST gap moves the clock forward; the date must not move.
   fc.assert(
     fc.property(validDate, ({ year: y, month: m, day: d }) => {
       for (const h of [0, 1, 2, 3, 12, 23]) {
@@ -106,8 +103,6 @@ test("local dates keep their day through DST shifts", () => {
     }),
   );
 
-  // Scan real local transition days in the process time zone. This is vacuous in UTC,
-  // which is why the test suite is also run under DST zones (see dates.timezone.test.ts).
   fc.assert(
     fc.property(
       fc.integer({ min: 2020, max: 2030 }),
@@ -134,7 +129,6 @@ test("the requested time zone is active", () => {
   if (!expected) return;
   expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(expected);
 
-  // Make sure the transition sweep above is not silently vacuous in a DST zone.
   if (expected === "UTC" || expected === "Pacific/Kiritimati") return;
   let transitions = 0;
   for (let y = 2024; y <= 2026; y++) {
@@ -167,7 +161,6 @@ test("eventStart keeps the note's local date and time", () => {
       const [h, min] = t.split(":").map(Number);
       expect(start).not.toBeNull();
       expect(toYmd(start)).toBe(event.date);
-      // A time inside a spring-forward gap normalizes the same way as `new Date`.
       expect(start.getTime()).toBe(new Date(y, m, d, h, min).getTime());
     }),
   );

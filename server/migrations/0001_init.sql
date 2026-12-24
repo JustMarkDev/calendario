@@ -1,4 +1,3 @@
--- rev is a server-wide change counter: clients pull everything with rev > their cursor.
 CREATE TABLE events (
   id TEXT PRIMARY KEY NOT NULL,
   date TEXT NOT NULL,
@@ -13,7 +12,6 @@ CREATE TABLE events (
 CREATE INDEX events_date ON events (date);
 CREATE UNIQUE INDEX events_rev ON events (rev);
 
--- Personal API keys for agents and scripts. Only the SHA-256 of the key is stored.
 CREATE TABLE keys (
   id TEXT PRIMARY KEY NOT NULL,
   name TEXT NOT NULL,

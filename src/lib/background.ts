@@ -14,13 +14,11 @@ import { sync } from "./sync";
 
 const TASK = "calendario-sync";
 
-// Everything derived from the notes: phone reminders and the home screen widget.
 async function refresh(db: SQLiteDatabase) {
   await scheduleReminders(db);
   if (Platform.OS === "android") await updateAgendaWidget(db);
 }
 
-// Picks up notes added by agents while the app is closed, so their reminders still fire.
 TaskManager.defineTask(TASK, async () => {
   try {
     const db = await openDb();
@@ -34,7 +32,6 @@ TaskManager.defineTask(TASK, async () => {
 
 const quietly = (p: Promise<unknown>) => p.catch((e) => console.warn(e));
 
-// Mounted once in the root layout.
 export function useBackgroundWork() {
   const db = useSQLiteContext();
   const response = Notifications.useLastNotificationResponse();
@@ -59,7 +56,6 @@ export function useBackgroundWork() {
     };
   }, [db]);
 
-  // Tapping a reminder opens its day.
   useEffect(() => {
     const url = response?.notification.request.content.data?.url;
     if (typeof url !== "string") return;
