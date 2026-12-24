@@ -41,6 +41,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
+## Checks
+
+- `vp install` after pulling changes.
+- `vp check --fix` formats, lints and applies safe fixes.
+- Before finishing run `vpr check` (format, lint, typecheck) and `vpr test`. `vpr typecheck` is the fast standalone `bun check`.
+
 ## Commenti
 
 Non aggiungere commenti nel codice. Niente commenti esplicativi, TODO o note inline; lascia solo direttive tecniche indispensabili già presenti.

@@ -53,6 +53,13 @@
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.4.4",
+      "onFail": "download"
+    }
+  },
   "expo": {
     "install": {
       "exclude": [

@@ -9,9 +9,9 @@ export default defineConfig({
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true },
-    ignorePatterns: ["dist/**", ".expo/**", "server/**"],
+    ignorePatterns: ["dist/**", ".expo/**", "server/**", "example/**"],
   },
   fmt: {
-    ignorePatterns: ["dist/**", ".expo/**", "server/**"],
+    ignorePatterns: ["dist/**", ".expo/**", "server/**", "example/**"],
   },
 });

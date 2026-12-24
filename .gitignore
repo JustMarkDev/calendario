@@ -45,3 +45,4 @@ modules/*/android/build/
 
 # tear failure recordings
 .tear-failures/
+/example/
