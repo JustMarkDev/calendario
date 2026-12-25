@@ -14,7 +14,8 @@
     "test": "bun test",
     "test:tear": "tear test src/lib/dates.tear.ts --runs 200",
     "test:e2e": "bun e2e/ardia/run.mjs",
-    "formal": "TZ=UTC tla \"verification/tla/*.tla.ts\" -noTE",
+    "formal": "vp run --cache formal:models",
+    "formal:models": "TZ=UTC tla \"verification/tla/*.tla.ts\" -noTE",
     "prepare": "vp config"
   },
   "dependencies": {
