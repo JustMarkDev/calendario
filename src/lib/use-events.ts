@@ -8,11 +8,16 @@ export function useEvents(prefix: string) {
   const [events, setEvents] = useState<CalEvent[]>([]);
   useEffect(() => {
     let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const load = () => listEvents(db, prefix).then((rows) => active && setEvents(rows));
     void load();
-    const sub = addDatabaseChangeListener(load);
+    const sub = addDatabaseChangeListener(() => {
+      clearTimeout(timer);
+      timer = setTimeout(load, 50);
+    });
     return () => {
       active = false;
+      clearTimeout(timer);
       sub.remove();
     };
   }, [db, prefix]);
