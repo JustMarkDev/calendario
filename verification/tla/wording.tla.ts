@@ -1,4 +1,12 @@
 import { eventStart, longDate, whenText } from "../../src/lib/dates.ts";
+import {
+  clockText,
+  initialProbeBase,
+  localDate,
+  type ProbeBase,
+  sameYmd,
+  wording,
+} from "./wordingProbe.ts";
 
 type DateText = "0000-03-01" | "0004-02-29" | "2024-02-29" | "2026-01-01" | "2026-12-31";
 type TimeText = "00:00" | "10:30" | "23:59";
@@ -28,42 +36,22 @@ const MONTH_NAMES = [
   "dicembre",
 ];
 
-type Probe = {
-  started: boolean;
-  sameDay: boolean;
-  nextDay: boolean;
-  clock: string;
+type Probe = ProbeBase & {
   year: number;
   month: number;
   day: number;
   weekday: number;
-  longText: string;
-  text: string;
 };
 
 const initialProbe: Probe = {
-  started: false,
-  sameDay: false,
-  nextDay: false,
-  clock: "",
+  ...initialProbeBase,
   year: 0,
   month: 0,
   day: 0,
   weekday: 0,
-  longText: "",
-  text: "",
 };
 
 let probe: Probe = initialProbe;
-
-const pad2 = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-
-const localDate = (year: number, month: number, day: number, hours: number) => {
-  const date = new Date(0);
-  date.setFullYear(year, month, day);
-  date.setHours(hours, 0, 0, 0);
-  return date;
-};
 
 export const probeWording = (date: DateText, time: TimeText, offsetDays: Offset) => {
   const start = eventStart({ date, time })!;
@@ -74,19 +62,11 @@ export const probeWording = (date: DateText, time: TimeText, offsetDays: Offset)
     12,
   );
   const next = localDate(firesAt.getFullYear(), firesAt.getMonth(), firesAt.getDate() + 1, 12);
-  const sameDay =
-    start.getFullYear() === firesAt.getFullYear() &&
-    start.getMonth() === firesAt.getMonth() &&
-    start.getDate() === firesAt.getDate();
-  const nextDay =
-    start.getFullYear() === next.getFullYear() &&
-    start.getMonth() === next.getMonth() &&
-    start.getDate() === next.getDate();
   probe = {
     started: true,
-    sameDay,
-    nextDay,
-    clock: `${pad2(start.getHours())}:${pad2(start.getMinutes())}`,
+    sameDay: sameYmd(start, firesAt),
+    nextDay: sameYmd(start, next),
+    clock: clockText(start),
     year: start.getFullYear(),
     month: start.getMonth(),
     day: start.getDate(),
@@ -99,7 +79,14 @@ export const probeWording = (date: DateText, time: TimeText, offsetDays: Offset)
 export const wordingMatchesCalendar = () =>
   !probe.started ||
   probe.text ===
-    `${probe.sameDay ? "Oggi" : probe.nextDay ? "Domani" : `${WEEKDAYS_LONG[probe.weekday]} ${probe.day} ${MONTH_NAMES[probe.month]} ${probe.year}`} alle ${probe.clock}`;
+    wording(
+      probe.sameDay
+        ? "Oggi"
+        : probe.nextDay
+          ? "Domani"
+          : `${WEEKDAYS_LONG[probe.weekday]} ${probe.day} ${MONTH_NAMES[probe.month]} ${probe.year}`,
+      probe.clock,
+    );
 
 export const longDateMatchesCalendar = () =>
   !probe.started ||

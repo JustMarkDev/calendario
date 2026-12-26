@@ -11,6 +11,7 @@ test("month helpers", () => {
 
 test("parseYmd rejects bad input", () => {
   expect(parseYmd("2026-02-30")).toBeNull();
+  expect(parseYmd("2026-01-00")).toBeNull();
   expect(parseYmd("nope")).toBeNull();
   expect(parseYmd("2026-10-16")?.getDate()).toBe(16);
 });

@@ -2,11 +2,11 @@ import { afterAll, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { getPlatformProxy } from 'wrangler';
 
-import { addEvent, sync, updateEvent } from './events';
+import { addEvent, search, sync, updateEvent } from './events';
 
 const proxy = await getPlatformProxy<Env>({ persist: { path: `/tmp/calendario-test-${Date.now()}` } });
 const db = proxy.env.DB;
-const schema = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '');
+const schema = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
 await db.batch(schema.split(';').filter((s) => s.trim()).map((s) => db.prepare(s)));
 afterAll(() => proxy.dispose());
 
@@ -39,4 +39,10 @@ test('sync: last write wins and the cursor only moves forward', async () => {
 
 test('agents cannot set a reminder without a time', async () => {
   await expect(addEvent(db, { date: '2026-10-20', title: 'x', remind_minutes: 5 })).rejects.toThrow('needs a time');
+});
+
+test('search ignores case for accented letters', async () => {
+  await addEvent(db, { date: '2026-10-21', title: 'È arrivato il pacco' });
+  expect((await search(db, 'è arrivato')).map((r) => r.title)).toEqual(['È arrivato il pacco']);
+  expect((await search(db, 'PACCO')).map((r) => r.title)).toEqual(['È arrivato il pacco']);
 });

@@ -35,6 +35,8 @@ export const indexOf = (date: Date) => (date.getFullYear() - FIRST_YEAR) * 12 + 
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+export const formatTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
 export const ymd = (year: number, month: number, day: number) =>
   `${String(year).padStart(4, "0")}-${pad(month + 1)}-${pad(day)}`;
 
@@ -78,5 +80,5 @@ const dayNumber = (d: Date) => {
 export function whenText(start: Date, firesAt: Date) {
   const days = dayNumber(start) - dayNumber(firesAt);
   const day = days === 0 ? "Oggi" : days === 1 ? "Domani" : longDate(start);
-  return `${day} alle ${pad(start.getHours())}:${pad(start.getMinutes())}`;
+  return `${day} alle ${formatTime(start)}`;
 }

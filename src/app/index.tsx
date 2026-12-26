@@ -4,8 +4,9 @@ import { FlatList, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { MonthPage } from "@/components/month-page";
-import { MONTH_COUNT, indexOf } from "@/lib/dates";
+import { MONTH_COUNT, indexOf, parseYmd } from "@/lib/dates";
 import { useColors } from "@/lib/theme";
+import { useToday } from "@/lib/use-today";
 
 const MONTH_INDEXES = Array.from({ length: MONTH_COUNT }, (_, i) => i);
 
@@ -14,8 +15,8 @@ export default function Calendar() {
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(0);
   const list = useRef<FlatList<number>>(null);
-  // oxlint-disable-next-line react/purity
-  const todayIndex = indexOf(new Date());
+  const today = useToday();
+  const todayIndex = indexOf(parseYmd(today)!);
 
   const go = (index: number) => {
     if (index >= 0 && index < MONTH_COUNT) list.current?.scrollToIndex({ index, animated: true });
@@ -44,6 +45,7 @@ export default function Calendar() {
                 width={width}
                 height={height}
                 onGo={go}
+                today={today}
                 todayIndex={todayIndex}
               />
             )}

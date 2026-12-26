@@ -12,7 +12,7 @@ type Accent =
   | "#ff0000"
   | "#1a7a3c";
 
-type Probe = { accent: Accent; count: number; names: string };
+type Probe = { accent: Accent; names: string };
 
 const ALL = "Nessun colore|Rosso|Verde|Blu|Viola";
 const WITHOUT_BLUE = "Nessun colore|Rosso|Verde|Viola";
@@ -28,25 +28,14 @@ const expectedNames = (accent: Accent) =>
         ? WITHOUT_RED
         : ALL;
 
-const expectedCount = (accent: Accent) =>
-  accent === "#3f5f90" ||
-  accent === "#00ff00" ||
-  accent === "#1a7a3c" ||
-  accent === "#9c4146" ||
-  accent === "#ff0000"
-    ? 4
-    : 5;
-
-let probe: Probe = { accent: "#8a6a00", count: 5, names: ALL };
+let probe: Probe = { accent: "#8a6a00", names: ALL };
 
 export const probeAccent = (accent: Accent) => {
   const choices = eventColorsFor(accent);
   probe = {
     accent,
-    count: choices.length,
     names: choices.map((choice) => choice.name).join("|"),
   };
 };
 
-export const colorsMatchAccent = () =>
-  probe.names === expectedNames(probe.accent) && probe.count === expectedCount(probe.accent);
+export const colorsMatchAccent = () => probe.names === expectedNames(probe.accent);

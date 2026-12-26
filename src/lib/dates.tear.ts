@@ -2,7 +2,7 @@ import { assert, choice, host, test, type Choice } from "@anomaly/tear/mbt";
 
 import { eventStart, longDate, parseYmd, toYmd, whenText } from "./dates";
 
-type CalEvent = { date: string; time: string | null; remind: number | null };
+type CalEvent = { date: string; time: string; remind: number | null };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -22,11 +22,11 @@ function build(event: CalEvent): View {
 type Act =
   | { op: "remind"; minutes: number | null }
   | { op: "shift"; days: number }
-  | { op: "time"; value: string | null };
+  | { op: "time"; value: string };
 
 type Snap = {
   date: string;
-  time: string | null;
+  time: string;
   remind: number | null;
   startMinutes: number | null;
   gapDays: number | null;
@@ -93,11 +93,6 @@ export default test<Act, undefined, { timeline: typeof timeline }>({
   check(w) {
     const snap = w.snapshots.timeline;
     assert(parseYmd(snap.date), "date-valid");
-    if (snap.time === null) {
-      assert(snap.startMinutes === null, "no-start-without-time");
-      assert(snap.text === null, "no-text-without-time");
-      return;
-    }
     const [hours, minutes] = snap.time.split(":").map(Number);
     assert(snap.startMinutes === hours * 60 + minutes, "start-clock");
     if (snap.remind === null) {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { addEvent, DateStr, deleteEvent, EventPatch, listRange, NewEvent, search, updateEvent } from './events';
 import type { Props } from './keys';
 
-export const todayIn = (timeZone: string) => new Date().toLocaleDateString('en-CA', { timeZone });
+const todayIn = (timeZone: string) => new Date().toLocaleDateString('en-CA', { timeZone });
 
 const json = (value: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value) }] });
 const fail = (text: string) => ({ content: [{ type: 'text' as const, text }], isError: true });

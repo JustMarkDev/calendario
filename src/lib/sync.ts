@@ -1,22 +1,13 @@
 import * as SecureStore from "expo-secure-store";
 import type { SQLiteDatabase } from "expo-sqlite";
 
-import { getMeta } from "./db";
+import { SYNC_BATCH_MAX } from "../../shared/wire";
+import { type CalEvent, getMeta } from "./db";
 
 export type SyncConfig = { url: string; key: string };
-type Row = {
-  id: string;
-  date: string;
-  time: string | null;
-  title: string;
-  color: string | null;
-  remind: number | null;
-  updated_at: number;
-  deleted: number;
-};
+type Row = CalEvent & { updated_at: number; deleted: number };
 
 const CONFIG = "sync-config";
-const BATCH = 500;
 
 export async function getConfig(): Promise<SyncConfig | null> {
   const saved = await SecureStore.getItemAsync(CONFIG);
@@ -85,7 +76,7 @@ async function run(db: SQLiteDatabase) {
   do {
     const since = Number((await getMeta(db, "cursor")) ?? 0);
     const dirty = await db.getAllAsync<Row>(
-      `SELECT id, date, time, title, color, remind, updated_at, deleted FROM events WHERE dirty = 1 LIMIT ${BATCH}`,
+      `SELECT id, date, time, title, color, remind, updated_at, deleted FROM events WHERE dirty = 1 LIMIT ${SYNC_BATCH_MAX}`,
     );
     const res: { cursor: number; changes: Row[] } = await api(config, "/api/sync", {
       method: "POST",
@@ -114,7 +105,7 @@ async function run(db: SQLiteDatabase) {
         [String(res.cursor), String(Date.now())],
       );
     });
-    full = dirty.length === BATCH;
+    full = dirty.length === SYNC_BATCH_MAX;
   } while (full);
 }
 

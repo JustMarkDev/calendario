@@ -15,6 +15,14 @@ export const REMIND_OPTIONS = [
   { value: 24 * 60, label: "Il giorno prima" },
 ];
 
+export const remindLabel = (minutes: number) => {
+  const option = REMIND_OPTIONS.find((o) => o.value === minutes);
+  if (option) return option.label;
+  if (minutes % 1440 === 0) return `${minutes / 1440} giorni prima`;
+  if (minutes % 60 === 0) return `${minutes / 60} ore prima`;
+  return `${minutes} min prima`;
+};
+
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,

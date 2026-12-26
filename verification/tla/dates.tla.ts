@@ -69,7 +69,7 @@ export const probeDay = (y: Year, m: Month, d: Day) => {
     pm: parsed ? parsed.getMonth() : -1,
     pd: parsed ? parsed.getDate() : -1,
     back: parsed ? toYmd(parsed) : "",
-    days: m >= 0 && m <= 11 ? daysInMonth(y, m) : 0,
+    days: m <= 11 ? daysInMonth(y, m) : 0,
   };
 };
 
@@ -92,8 +92,7 @@ export const ymdHasFourDigitYear = () =>
 
 export const parseAcceptsOnlyRealDays = () =>
   probe.kind !== "day" ||
-  probe.parsed ===
-    (probe.m >= 0 && probe.m <= 11 && probe.d >= 1 && probe.d <= expectedDays(probe.y, probe.m));
+  probe.parsed === (probe.m <= 11 && probe.d >= 1 && probe.d <= expectedDays(probe.y, probe.m));
 
 export const parseRoundTrips = () =>
   probe.kind !== "day" ||
@@ -105,10 +104,7 @@ export const parseRoundTrips = () =>
     : probe.py === -1 && probe.pm === -1 && probe.pd === -1 && probe.back === "");
 
 export const daysInMonthMatchesCalendar = () =>
-  probe.kind !== "day" ||
-  probe.m < 0 ||
-  probe.m > 11 ||
-  probe.days === expectedDays(probe.y, probe.m);
+  probe.kind !== "day" || probe.m > 11 || probe.days === expectedDays(probe.y, probe.m);
 
 export const monthAtMatchesIndex = () =>
   probe.kind !== "month" ||

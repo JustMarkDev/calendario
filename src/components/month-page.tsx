@@ -2,27 +2,24 @@ import { router } from "expo-router";
 import { Fragment } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { CalEvent } from "@/lib/db";
-import { MONTHS, WEEKDAYS, daysInMonth, monthAt, toYmd, ymd } from "@/lib/dates";
-import { useColors } from "@/lib/theme";
+import { eventLabel } from "@/lib/db";
+import { MONTHS, WEEKDAYS, daysInMonth, monthAt, ymd } from "@/lib/dates";
+import { dayTint, useColors } from "@/lib/theme";
 import { useEvents } from "@/lib/use-events";
-
-const label = (e: CalEvent) => (e.time ? `${e.time} ${e.title}` : e.title);
 
 type Props = {
   index: number;
   width: number;
   height: number;
   onGo: (index: number) => void;
+  today: string;
   todayIndex: number;
 };
 
-export function MonthPage({ index, width, height, onGo, todayIndex }: Props) {
+export function MonthPage({ index, width, height, onGo, today, todayIndex }: Props) {
   const c = useColors();
   const { year, month } = monthAt(index);
   const events = useEvents(ymd(year, month, 1).slice(0, 7));
-  // oxlint-disable-next-line react/purity
-  const today = toYmd(new Date());
   const days = Array.from({ length: daysInMonth(year, month) }, (_, i) => i + 1);
 
   return (
@@ -62,6 +59,7 @@ export function MonthPage({ index, width, height, onGo, todayIndex }: Props) {
       {days.map((day) => {
         const date = ymd(year, month, day);
         const weekday = new Date(year, month, day).getDay();
+        const tint = dayTint(c, weekday);
         const isToday = date === today;
         const dayEvents = events.filter((e) => e.date === date);
         return (
@@ -70,24 +68,23 @@ export function MonthPage({ index, width, height, onGo, todayIndex }: Props) {
             onPress={() => router.push({ pathname: "/day/[date]", params: { date } })}
             style={[
               styles.row,
-              { borderColor: c.line },
-              weekday === 6 && { backgroundColor: c.saturday },
-              weekday === 0 && { backgroundColor: c.sunday },
+              { borderColor: c.line, backgroundColor: tint.background },
               isToday && { borderColor: c.accent, borderWidth: 2 },
             ]}
           >
             <Text style={[styles.day, { color: c.fg }, isToday && { color: c.accent }]}>{day}</Text>
-            <Text style={[styles.weekday, { color: weekday === 0 ? c.accent : c.muted }]}>
-              {WEEKDAYS[weekday]}
-            </Text>
+            <Text style={[styles.weekday, { color: tint.label }]}>{WEEKDAYS[weekday]}</Text>
             <Text numberOfLines={1} style={[styles.events, { color: c.fg }]}>
               {dayEvents.map((e, i) => (
                 <Fragment key={e.id}>
                   {i > 0 && "  "}
                   {e.color ? (
-                    <Text style={{ backgroundColor: e.color, color: "#fff" }}> {label(e)} </Text>
+                    <Text style={{ backgroundColor: e.color, color: "#fff" }}>
+                      {" "}
+                      {eventLabel(e)}{" "}
+                    </Text>
                   ) : (
-                    label(e)
+                    eventLabel(e)
                   )}
                 </Fragment>
               ))}

@@ -10,7 +10,9 @@ export type CalEvent = {
   color: string | null;
   remind: number | null;
 };
-export type EventFields = Omit<CalEvent, "id" | "date">;
+export const eventLabel = (e: CalEvent) => (e.time ? `${e.time} ${e.title}` : e.title);
+
+type EventFields = Omit<CalEvent, "id" | "date">;
 
 const DATABASE_VERSION = 2;
 

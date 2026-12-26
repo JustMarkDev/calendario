@@ -1,15 +1,11 @@
 import { z } from 'zod';
+import { EVENT_PALETTE, SYNC_BATCH_MAX } from '../../shared/wire';
 
-export const COLORS = {
-  rosso: '#d32f2f',
-  verde: '#2e7d32',
-  blu: '#1565c0',
-  viola: '#6a1b9a',
-} as const;
-type ColorName = keyof typeof COLORS;
-const COLOR_NAMES = Object.keys(COLORS) as [ColorName, ...ColorName[]];
+type ColorName = (typeof EVENT_PALETTE)[number]['id'];
+const COLORS = Object.fromEntries(EVENT_PALETTE.map(({ id, hex }) => [id, hex])) as Record<ColorName, string>;
+const COLOR_NAMES = EVENT_PALETTE.map(({ id }) => id) as [ColorName, ...ColorName[]];
 
-export type Row = {
+type Row = {
   id: string;
   date: string;
   time: string | null;
@@ -46,7 +42,7 @@ export const EventPatch = z.object(fields).partial();
 export type NewEvent = z.infer<typeof NewEvent>;
 export type EventPatch = z.infer<typeof EventPatch>;
 
-export const publicEvent = (r: Row) => ({
+const publicEvent = (r: Row) => ({
   id: r.id,
   date: r.date,
   time: r.time,
@@ -54,7 +50,6 @@ export const publicEvent = (r: Row) => ({
   color: COLOR_NAMES.find((name) => COLORS[name] === r.color) ?? null,
   remind_minutes: r.remind,
 });
-export type PublicEvent = ReturnType<typeof publicEvent>;
 
 const NEXT_REV = '(SELECT coalesce(max(rev), 0) + 1 FROM events)';
 
@@ -81,12 +76,14 @@ export async function listRange(db: D1Database, from: string, to: string) {
   return results.map(publicEvent);
 }
 
+const fold = (value: string) => value.normalize('NFC').toLowerCase();
+
 export async function search(db: D1Database, query: string) {
   const { results } = await db
-    .prepare('SELECT * FROM events WHERE instr(lower(title), lower(?)) > 0 AND deleted = 0 ORDER BY date DESC, time LIMIT 100')
-    .bind(query)
+    .prepare('SELECT * FROM events WHERE deleted = 0 ORDER BY date DESC, time')
     .all<Row>();
-  return results.map(publicEvent);
+  const needle = fold(query);
+  return results.filter((r) => fold(r.title).includes(needle)).slice(0, 100).map(publicEvent);
 }
 
 const needsTime = (e: { time?: string | null; remind_minutes?: number | null }) =>
@@ -150,7 +147,7 @@ export const SyncBody = z.object({
         deleted: z.union([z.literal(0), z.literal(1)]),
       }),
     )
-    .max(500),
+    .max(SYNC_BATCH_MAX),
 });
 
 export async function sync(db: D1Database, { since, changes }: z.infer<typeof SyncBody>) {

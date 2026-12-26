@@ -5,15 +5,14 @@ import { useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { addEvent, type CalEvent, deleteEvent, updateEvent } from "@/lib/db";
-import { eventStart, longDate, parseYmd } from "@/lib/dates";
-import { askPermission, REMIND_OPTIONS } from "@/lib/reminders";
+import { eventStart, formatTime, longDate, parseYmd } from "@/lib/dates";
+import { askPermission, REMIND_OPTIONS, remindLabel } from "@/lib/reminders";
 import { syncSoon } from "@/lib/sync";
 import { eventColorsFor } from "@/lib/colors";
 import { useColors } from "@/lib/theme";
 import { useEvents } from "@/lib/use-events";
 
-const remindLabel = (minutes: number | null) =>
-  REMIND_OPTIONS.find((o) => o.value === minutes)?.label;
+const MAX_TITLE = 500;
 
 export default function Day() {
   const { date } = useLocalSearchParams<{ date: string }>();
@@ -31,7 +30,7 @@ export default function Day() {
     return <Text style={{ color: c.fg, padding: 16 }}>Data non valida</Text>;
   }
 
-  const load = (e: Pick<CalEvent, "id" | "title" | "color" | "time" | "remind"> | null) => {
+  const load = (e: CalEvent | null) => {
     setEditingId(e?.id ?? null);
     setTitle(e?.title ?? "");
     setColor(e?.color ?? null);
@@ -41,7 +40,7 @@ export default function Day() {
   const reset = () => load(null);
 
   const save = async () => {
-    const text = title.trim();
+    const text = title.trim().slice(0, MAX_TITLE);
     if (!text) return;
     const fields = { title: text, color, time, remind: time ? remind : null };
     if (editingId) await updateEvent(db, editingId, fields);
@@ -56,10 +55,7 @@ export default function Day() {
       value: current,
       mode: "time",
       is24Hour: true,
-      onValueChange: (_, picked) =>
-        setTime(
-          `${String(picked.getHours()).padStart(2, "0")}:${String(picked.getMinutes()).padStart(2, "0")}`,
-        ),
+      onValueChange: (_, picked) => setTime(formatTime(picked)),
     });
   };
 
@@ -72,6 +68,11 @@ export default function Day() {
       );
     }
   };
+
+  const remindChoices =
+    remind !== null && !REMIND_OPTIONS.some((o) => o.value === remind)
+      ? [...REMIND_OPTIONS, { value: remind, label: remindLabel(remind) }]
+      : REMIND_OPTIONS;
 
   return (
     <ScrollView
@@ -89,6 +90,7 @@ export default function Day() {
         placeholderTextColor={c.muted}
         returnKeyType="done"
         autoFocus={events.length === 0}
+        maxLength={MAX_TITLE}
         style={[styles.input, { color: c.fg, borderColor: c.line }]}
       />
       <View style={styles.swatches}>
@@ -124,7 +126,7 @@ export default function Day() {
       </View>
       {time && (
         <View style={styles.row}>
-          {REMIND_OPTIONS.map((o) => (
+          {remindChoices.map((o) => (
             <Pressable
               key={o.label}
               onPress={() => chooseRemind(o.value)}
@@ -164,7 +166,7 @@ export default function Day() {
               </Text>
               {e.time && e.remind !== null && (
                 <Text style={{ color: c.muted, fontSize: 14 }}>
-                  Promemoria: {remindLabel(e.remind)?.toLowerCase()}
+                  Promemoria: {remindLabel(e.remind).toLowerCase()}
                 </Text>
               )}
             </View>

@@ -10,7 +10,7 @@ export type Palette = Record<
   Hex
 >;
 
-export const light: Palette = {
+const light: Palette = {
   bg: "#ffffff",
   fg: "#1a1a1a",
   muted: "#6b6b6b",
@@ -21,7 +21,7 @@ export const light: Palette = {
   onAccent: "#ffffff",
 };
 
-export const dark: Palette = {
+const dark: Palette = {
   bg: "#121212",
   fg: "#f2f2f2",
   muted: "#9a9a9a",
@@ -64,8 +64,13 @@ function materialPalette(isDark: boolean): Palette | null {
 export const palette = (isDark: boolean, materialYou: boolean) =>
   (materialYou && materialPalette(isDark)) || (isDark ? dark : light);
 
+export const dayTint = (c: Palette, weekday: number) => ({
+  background: weekday === 6 ? c.saturday : weekday === 0 ? c.sunday : c.bg,
+  label: weekday === 0 ? c.accent : c.muted,
+});
+
 export type ThemeMode = "system" | "light" | "dark";
-export type Prefs = { mode: ThemeMode; materialYou: boolean };
+type Prefs = { mode: ThemeMode; materialYou: boolean };
 
 let prefs: Prefs = { mode: "system", materialYou: false };
 const listeners = new Set<() => void>();

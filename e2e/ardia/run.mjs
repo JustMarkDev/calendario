@@ -65,7 +65,6 @@ const server = spawn("bun", ["run", "web"], {
   detached: !isWindows,
 });
 
-let failed = false;
 try {
   await waitForServer(server);
   log(`${url} is ready`);
@@ -74,10 +73,8 @@ try {
   ardia(["browse", "script"], readFileSync(scriptPath));
   log("smoke test passed");
 } catch (error) {
-  failed = true;
+  process.exitCode = 1;
   console.error(`[e2e] ${error.message}`);
 } finally {
   stopServer(server);
 }
-
-process.exitCode = failed ? 1 : 0;

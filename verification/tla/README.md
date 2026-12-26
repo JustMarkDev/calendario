@@ -19,10 +19,10 @@ The script sets `TZ=UTC` because tla-ts 0.0.22 models local `Date` operations as
 - `eventStart.tla.ts`: `eventStart` over seven date strings (including `0000-02-29`, `0000-03-01` and impossible dates) and times `00:00 | 09:30 | 23:59 | null`; checks null on invalid dates or missing time and checks the date/clock round-trip.
 - `reminders.tla.ts`: `eventStart`, `longDate`, `whenText` for six dates, six times and reminder offsets `0 | 15 | 60 | 1440` minutes; checks the wording against the calendar relation between the event day and the firing day.
 - `wording.tla.ts`: `eventStart`, `longDate`, `whenText` with firing times 0, 1, 2 and 400 calendar days before the event, including leap days and years 0 and 4; checks `Oggi`, `Domani`, full long-date wording, and the Italian weekday/month tables.
-- `colors.tla.ts`: `eventColorsFor` over ten palette accents; checks the exact retained option list and count, including the grey/neutral case that hides nothing and hue-neighbour cases that hide one colour.
+- `colors.tla.ts`: `eventColorsFor` over ten palette accents; checks the exact retained option list, including the grey/neutral case that hides nothing and hue-neighbour cases that hide one colour.
 
 ## Result
 
 `bun run formal` passes all six models with no violations: colors 10, dates 152, eventStart 29, malformed 12, reminders 73, wording 46 distinct states (322 total; 37,286 generated states; depth 2). Reminders and wording merge different inputs that produce the same probe state, so their distinct-state count is smaller than their input combinations.
 
-The models found the four-digit-year bugs fixed in `src/lib/dates.ts` and covered by `src/lib/dates.test.ts`: `ymd` did not pad years to four digits, `parseYmd` and `daysInMonth` mapped years 0–99 through 1900–1999, and `whenText`'s day numbering did the same for year 0. Pager indexes are bounded to the app's 2000–2099 domain.
+The models found the four-digit-year bugs fixed in `src/lib/dates.ts` and covered by `src/lib/dates.test.ts`, which also pins day 0 as rejected: `ymd` did not pad years to four digits, `parseYmd` and `daysInMonth` mapped years 0–99 through 1900–1999, and `whenText`'s day numbering did the same for year 0. Pager indexes are bounded to the app's 2000–2099 domain.

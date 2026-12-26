@@ -8,8 +8,8 @@ import {
 } from "react-native-android-widget";
 
 import { MONTHS, toYmd, WEEKDAYS } from "@/lib/dates";
-import { type CalEvent, listBetween, openDb } from "@/lib/db";
-import { palette, type Palette, readPrefs } from "@/lib/theme";
+import { eventLabel, listBetween, openDb } from "@/lib/db";
+import { dayTint, palette, type Palette, readPrefs } from "@/lib/theme";
 
 const NAME = "Agenda";
 const ROW_HEIGHT = 26;
@@ -36,6 +36,7 @@ function Agenda({ days, c }: { days: Day[]; c: Palette }) {
       />
       {days.map(({ date, text }, i) => {
         const weekday = date.getDay();
+        const tint = dayTint(c, weekday);
         return (
           <FlexWidget
             key={toYmd(date)}
@@ -49,7 +50,7 @@ function Agenda({ days, c }: { days: Day[]; c: Palette }) {
               paddingHorizontal: 4,
               borderBottomWidth: 1,
               borderBottomColor: c.line,
-              backgroundColor: weekday === 6 ? c.saturday : weekday === 0 ? c.sunday : c.bg,
+              backgroundColor: tint.background,
             }}
           >
             <TextWidget
@@ -68,7 +69,7 @@ function Agenda({ days, c }: { days: Day[]; c: Palette }) {
                 width: 24,
                 marginLeft: 6,
                 fontSize: 12,
-                color: weekday === 0 ? c.accent : c.muted,
+                color: tint.label,
               }}
             />
             <FlexWidget style={{ flex: 1 }}>
@@ -86,11 +87,9 @@ function Agenda({ days, c }: { days: Day[]; c: Palette }) {
   );
 }
 
-const label = (e: CalEvent) => (e.time ? `${e.time} ${e.title}` : e.title);
-
 async function render(db: SQLiteDatabase, height: number | undefined) {
   const fits = Math.floor(((height ?? 0) - HEADER_HEIGHT) / ROW_HEIGHT);
-  const count = Number.isFinite(fits) && fits > 0 ? Math.max(3, Math.min(14, fits)) : 7;
+  const count = fits > 0 ? Math.max(3, Math.min(14, fits)) : 7;
   const now = new Date();
   const dates = Array.from(
     { length: count },
@@ -101,7 +100,7 @@ async function render(db: SQLiteDatabase, height: number | undefined) {
     date,
     text: events
       .filter((e) => e.date === toYmd(date))
-      .map(label)
+      .map(eventLabel)
       .join("  ·  "),
   }));
   const { mode, materialYou } = await readPrefs(db);
